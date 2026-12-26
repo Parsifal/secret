@@ -1,17 +1,18 @@
-import { randomInt } from "crypto";
+import { randomBytes } from "node:crypto";
 
-export const secret = (length = 64) => {
-  const upperCase = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-  const lowerCase = "abcdefghijklmnopqrstuvwxyz";
-  const digits = "0123456789";
-  const minus = "-";
-  const underLine = "_";
-  const special = "!\"#$%&'*+,./:;=?@\\^`|~";
-  const brackets = "[]{}()<>";
-  const alphabet =
-    upperCase + lowerCase + digits + minus + underLine + special + brackets;
-  let secret = "";
-  for (let index = 0; index < length; index++)
-    secret += alphabet.charAt(randomInt(alphabet.length));
-  return secret;
-};
+/** Encode random bytes as unpadded Base64URL. The default produces 64 characters. */
+export function secret(bytes = 48): string {
+  if (!Number.isSafeInteger(bytes) || bytes < 1 || bytes > 4096) {
+    throw new RangeError("Expected an integer from 1 to 4096 bytes.");
+  }
+
+  return randomBytes(bytes).toString("base64url");
+}
+
+if (import.meta.main) {
+  process.stdout.once("error", () => {
+    console.error("Failed to write to stdout.");
+    process.exitCode = 1;
+  });
+  process.stdout.write(secret() + "\n");
+}

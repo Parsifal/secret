@@ -1,30 +1,71 @@
-# Secret generator
+# Secret
 
-A random password generator is software program or hardware device that takes input from a random or pseudo-random number generator and automatically generates a password. Random passwords can be generated manually, using simple sources of randomness such as dice or coins, or they can be generated using a computer.
+[![CI](https://github.com/Parsifal/secret/actions/workflows/ci.yml/badge.svg)](https://github.com/Parsifal/secret/actions/workflows/ci.yml)
+[![Node.js 26+](https://img.shields.io/badge/Node.js-26%2B-417E38)](https://nodejs.org/en/download)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-While there are many examples of "random" password generator programs available on the Internet, generating randomness can be tricky and many programs do not generate random characters in a way that ensures strong security. A common recommendation is to use open source security tools where possible since they allow independent checks on the quality of the methods used. Note that simply generating a password at random does not ensure the password is a strong password, because it is possible, although highly unlikely, to generate an easily guessed or cracked password. In fact, there is no need at all for a password to have been produced by a perfectly random process: it just needs to be sufficiently difficult to guess.
+Generate a **64-character password or application secret** with one command.
+Secret uses [Node.js crypto](https://nodejs.org/api/crypto.html#cryptorandombytessize-callback)
+to generate 48 random bytes and encodes them as unpadded Base64URL.
 
-A password generator can be part of a password manager. When a password policy enforces complex rules, it can be easier to use a password generator based on that set of rules than to manually create passwords.
+## Quick start
 
-Long strings of random characters are difficult for most people to memorize. Mnemonic hashes, which reversibly convert random strings into more memorable passwords, can substantially improve the ease of memorization. As the hash can be processed by a computer to recover the original 60-bit string, it has at least as much information content as the original string. Similar techniques are used in memory sport.
+You need Node.js 26+ and [pnpm](https://pnpm.io/installation) for these commands.
 
-The algorithm was written for a Wikipedia article about a [random password generator](https://en.wikipedia.org/wiki/Random_password_generator).
-
-### Example:
-
-```ts
-const { secret } = require("secret");
-secret(); // xZ5<y}EAFaJP)H?UK8ii:c5;q`xt6{:G<j^&2z>7pY]M"OuY3/eX[?(1~fHs0dWG
+```sh
+git clone https://github.com/Parsifal/secret.git
+cd secret
+pnpm start
 ```
 
-### A few values to feel the scale:
+Each run prints one secret. No build or dependency installation is required.
+You can also run `node index.ts` directly.
 
-- Human lifespan: 79 years.
-- Life on Earth will be impossible in ~1.1 billion years.
-- Age of the Earth: ~4.543 billion years.
-- Age of the Universe: ~13.799 billion years.
+## Shell examples
 
-### The math behind
+Capture a secret without printing it. The shell removes the trailing newline.
 
-- [Birthday problem](https://en.wikipedia.org/wiki/Birthday_problem).
-- [Collisions](https://en.wikipedia.org/wiki/Universally_unique_identifier#Collisions).
+```sh
+APP_SECRET="$(pnpm --silent start)"
+```
+
+Copy a fresh secret to the macOS clipboard only if generation succeeds.
+
+```sh
+(value="$(pnpm --silent start)" && printf '%s' "$value" | pbcopy)
+```
+
+## TypeScript
+
+To choose the size, import `secret` from a file in the repository root.
+Importing the module produces no output.
+
+```ts
+import { secret } from "./index.ts";
+
+const password = secret(); // 48 bytes → 64 characters
+const token = secret(32); // 32 bytes → 43 characters
+```
+
+The argument counts **bytes** and must be an integer from 1 to 4096.
+Invalid values throw a `RangeError`. If you used `secret(64)` in v1 for a
+64-character password, use `secret()` in v2.
+
+Base64URL uses letters, digits, `-` and `_`. Individual passwords may omit
+some character classes. Keep generated secrets out of logs and version control.
+
+## Development
+
+Run the same checks as CI with the versions in `.nvmrc` and `package.json`.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm test
+```
+
+This checks TypeScript types and runs the tests. To run just the tests
+without installing dependencies, use `node --test`.
+
+## License
+
+[MIT](LICENSE) © Parsifal

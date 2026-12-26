@@ -1,22 +1,22 @@
 {
   "name": "secret",
-  "version": "1.0.0",
-  "description": "A random password generator is software program or hardware device that takes input from a random or pseudo-random number generator and automatically generates a password. Random passwords can be generated manually, using simple sources of randomness such as dice or coins, or they can be generated using a computer.",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Parsifal/secret.git"
-  },
+  "version": "2.0.0",
+  "private": true,
+  "description": "Generate URL-safe passwords and secrets with Node.js crypto.",
+  "type": "module",
   "author": "Parsifal",
   "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/Parsifal/secret/issues"
+  "repository": "github:Parsifal/secret",
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=26"
   },
-  "homepage": "https://github.com/Parsifal/secret#readme",
+  "scripts": {
+    "start": "node index.ts",
+    "test": "tsc && node --test"
+  },
   "devDependencies": {
-    "@types/node": "^18.11.18"
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
   }
 }
