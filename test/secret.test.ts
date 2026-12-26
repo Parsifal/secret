@@ -4,10 +4,13 @@ import { closeSync, openSync } from "node:fs";
 import { test } from "node:test";
 import { secret } from "../index.ts";
 
-const options = {
-  cwd: new URL("../", import.meta.url),
-  encoding: "utf8",
-} as const;
+function run(args: string[], stdout: "pipe" | number = "pipe") {
+  return spawnSync(process.execPath, args, {
+    cwd: new URL("../", import.meta.url),
+    encoding: "utf8",
+    stdio: ["ignore", stdout, "pipe"],
+  });
+}
 
 test("secret() defaults to 48 bytes encoded as 64 characters", () => {
   assert.match(secret(), /^[A-Za-z0-9_-]{64}$/);
@@ -27,24 +30,20 @@ test("each call generates fresh bytes", () => {
 });
 
 test("invalid byte counts throw a RangeError", () => {
-  for (const bytes of [-1, 0, 1.5, 4097, Infinity, NaN]) {
+  for (const bytes of [-1, 0, 1.5, 4097, Infinity, NaN, -Infinity]) {
     assert.throws(() => secret(bytes), RangeError);
   }
 });
 
 test("importing the module produces no output", () => {
-  const result = spawnSync(
-    process.execPath,
-    ["-e", 'import "./index.ts"'],
-    options,
-  );
+  const result = run(["-e", 'import "./index.ts"']);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout, "");
   assert.equal(result.stderr, "");
 });
 
 test("running the script prints one 64-character secret and a newline", () => {
-  const result = spawnSync(process.execPath, ["index.ts"], options);
+  const result = run(["index.ts"]);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stderr, "");
   assert.match(result.stdout, /^[A-Za-z0-9_-]{64}\n$/);
@@ -53,10 +52,7 @@ test("running the script prints one 64-character secret and a newline", () => {
 test("the CLI fails if stdout cannot be written", () => {
   const readOnly = openSync(import.meta.filename, "r");
   try {
-    const result = spawnSync(process.execPath, ["index.ts"], {
-      ...options,
-      stdio: ["ignore", readOnly, "pipe"],
-    });
+    const result = run(["index.ts"], readOnly);
     assert.equal(result.status, 1);
     assert.match(result.stderr, /write/i);
   } finally {
