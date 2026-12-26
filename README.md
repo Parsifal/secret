@@ -10,29 +10,19 @@ to generate 48 random bytes and encodes them as unpadded Base64URL.
 
 ## Quick start
 
-You need Node.js 26+ and [pnpm](https://pnpm.io/installation) for these commands.
+With Node.js 26+ installed, run the script directly. No package installation is needed.
 
 ```sh
 git clone https://github.com/Parsifal/secret.git
 cd secret
-pnpm start
+node index.ts
 ```
 
-Each run prints one secret. No build or dependency installation is required.
-You can also run `node index.ts` directly.
-
-## Shell examples
-
-Capture a secret without printing it. The shell removes the trailing newline.
+Each run prints one secret. To capture it without printing it, use
+`APP_SECRET="$(node index.ts)"`. On macOS, copy it only if generation succeeds.
 
 ```sh
-APP_SECRET="$(pnpm --silent start)"
-```
-
-Copy a fresh secret to the macOS clipboard only if generation succeeds.
-
-```sh
-(value="$(pnpm --silent start)" && printf '%s' "$value" | pbcopy)
+(value="$(node index.ts)" && printf '%s' "$value" | pbcopy)
 ```
 
 ## TypeScript
@@ -56,7 +46,7 @@ some character classes. Keep generated secrets out of logs and version control.
 
 ## Development
 
-Run the same checks as CI with the versions in `.nvmrc` and `package.json`.
+Use [pnpm](https://pnpm.io/installation) to run the same checks as CI with the versions in `.nvmrc` and `package.json`.
 
 ```sh
 pnpm install --frozen-lockfile

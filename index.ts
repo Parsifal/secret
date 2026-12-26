@@ -1,9 +1,11 @@
 import { randomBytes } from "node:crypto";
 
+const MAX_BYTES = 4096;
+
 /** Encode random bytes as unpadded Base64URL. The default produces 64 characters. */
 export function secret(bytes = 48): string {
-  if (!Number.isSafeInteger(bytes) || bytes < 1 || bytes > 4096) {
-    throw new RangeError("Expected an integer from 1 to 4096 bytes.");
+  if (!Number.isInteger(bytes) || bytes < 1 || bytes > MAX_BYTES) {
+    throw new RangeError(`Expected an integer from 1 to ${MAX_BYTES} bytes.`);
   }
 
   return randomBytes(bytes).toString("base64url");
