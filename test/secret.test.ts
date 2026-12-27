@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { closeSync, openSync } from "node:fs";
 import { test } from "node:test";
+
 import { secret } from "../index.ts";
 
 function run(args: string[], stdout: "pipe" | number = "pipe") {
