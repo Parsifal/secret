@@ -12,6 +12,11 @@ export function secret(bytes = 48): string {
 }
 
 if (import.meta.main) {
+  if (process.argv.length > 2) {
+    console.error("Usage: node index.ts");
+    process.exit(1);
+  }
+
   process.stdout.once("error", () => {
     console.error("Failed to write to stdout.");
     process.exitCode = 1;

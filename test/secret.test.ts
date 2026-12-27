@@ -59,3 +59,10 @@ test("the CLI fails if stdout cannot be written", () => {
     closeSync(readOnly);
   }
 });
+
+test("unexpected arguments fail without printing a default secret", () => {
+  const result = run(["index.ts", "32"]);
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, "");
+  assert.match(result.stderr, /usage/i);
+});
