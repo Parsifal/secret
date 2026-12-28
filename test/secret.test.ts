@@ -45,13 +45,10 @@ test("the CLI prints one secret and a newline", () => {
   assert.match(run(["index.ts"]).stdout, /^[A-Za-z0-9_-]{64}\n$/);
 });
 
-test("the CLI fails if stdout cannot be written", () => {
+test("the CLI fails if stdout cannot be written", (t) => {
   const readOnly = openSync(import.meta.filename, "r");
-  try {
-    assert.match(run(["index.ts"], 1, readOnly).stderr, /write/i);
-  } finally {
-    closeSync(readOnly);
-  }
+  t.after(() => closeSync(readOnly));
+  assert.match(run(["index.ts"], 1, readOnly).stderr, /write/i);
 });
 
 test("unexpected arguments fail without printing a secret", () => {
