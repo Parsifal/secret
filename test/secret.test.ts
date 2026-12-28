@@ -23,8 +23,9 @@ test("the default is a fresh 64-character secret", () => {
 });
 
 test("output is canonical unpadded Base64URL for the requested byte count", () => {
-  for (const bytes of [1, 2, 3, 16, 32, 48, 64, 4096]) {
+  for (const bytes of [1, 2, 3, 16, 24, 32, 48, 64, 4096]) {
     const encoded = secret(bytes);
+    assert.equal(encoded.length, Math.ceil(bytes * 4 / 3));
     const decoded = Buffer.from(encoded, "base64url");
     assert.equal(decoded.length, bytes);
     assert.equal(decoded.toString("base64url"), encoded);
