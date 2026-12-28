@@ -1,27 +1,21 @@
 # Secret
 
-Print one 64-character URL-safe secret with Node.js 26. No install step.
+Generate an unpadded Base64URL secret with Node.js 26. No runtime dependencies.
 
 ```sh
-node index.ts
+APP_SECRET="$(node index.ts)"
 ```
 
-The CLI takes no arguments. To capture the value without printing it, use
-`APP_SECRET="$(node index.ts)"`. Keep secrets out of logs and source control.
-
-## TypeScript
+The CLI accepts no arguments and prints one 64-character secret. Keep it out of logs and source control.
 
 ```ts
 import { secret } from "./index.ts";
 
-const key = secret(); // 48 bytes → 64 characters
-const token = secret(32); // 32 bytes → 43 characters
+secret();   // 48 random bytes, 64 characters
+secret(32); // 32 random bytes, 43 characters
 ```
 
-`secret(bytes)` accepts 1–4096 whole **bytes**. Other values throw a
-`RangeError`. It calls `node:crypto` and returns unpadded Base64URL. For a
-length in **characters** inside PostgreSQL, see
-[secret-postgresql](https://github.com/Parsifal/secret-postgresql).
+`secret(bytes)` accepts 1–4096 whole **bytes** and throws a `RangeError` otherwise.
+The [PostgreSQL version](https://github.com/Parsifal/secret-postgresql) takes **characters**.
 
-Run `node --test` for the tests or `pnpm install --frozen-lockfile && pnpm test`
-to include type checking.
+Run `node --test` or `npm ci && npm test` to include type checking.
