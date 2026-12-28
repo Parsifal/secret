@@ -7,7 +7,6 @@
   "author": "Parsifal",
   "license": "MIT",
   "repository": "github:Parsifal/secret",
-  "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": ">=26"
   },
